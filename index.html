@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>고구려 수호 대작전: 을지문덕의 전술 노트</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700;900&family=Noto+Sans+KR:wght@400;500;700;800&display=swap');
+
+    :root {
+      --navy: #14213d;
+      --ink: #241a12;
+      --gold: #b68a2d;
+      --seal: #8f1d18;
+      --paper: #ead7aa;
+      --paper-deep: #c99f5a;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      font-family: "Noto Sans KR", system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 18% 14%, rgba(255, 245, 201, 0.55), transparent 24%),
+        radial-gradient(circle at 84% 78%, rgba(69, 45, 23, 0.28), transparent 30%),
+        linear-gradient(135deg, #10192f 0%, #17223b 44%, #0b1020 100%);
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.15;
+      background-image:
+        linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px),
+        linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px);
+      background-size: 44px 44px;
+      mix-blend-mode: screen;
+    }
+
+    .serif {
+      font-family: "Noto Serif KR", Georgia, serif;
+    }
+
+    .command-board {
+      position: relative;
+      width: min(1040px, calc(100vw - 28px));
+      min-height: min(760px, calc(100vh - 32px));
+      margin: 16px auto;
+      padding: clamp(20px, 4vw, 48px);
+      border: 1px solid rgba(182, 138, 45, 0.62);
+      border-radius: 8px;
+      background:
+        linear-gradient(90deg, rgba(77, 45, 20, .13), transparent 8%, transparent 92%, rgba(77, 45, 20, .15)),
+        radial-gradient(circle at 16% 18%, rgba(99, 64, 25, .16), transparent 22%),
+        radial-gradient(circle at 78% 8%, rgba(255, 250, 224, .38), transparent 18%),
+        radial-gradient(circle at 64% 88%, rgba(94, 58, 24, .13), transparent 24%),
+        repeating-linear-gradient(8deg, rgba(96, 57, 24, .045), rgba(96, 57, 24, .045) 2px, transparent 2px, transparent 9px),
+        linear-gradient(145deg, #f3e4bd 0%, var(--paper) 45%, #d9ba7a 100%);
+      box-shadow:
+        0 28px 80px rgba(0, 0, 0, .36),
+        inset 0 0 52px rgba(70, 38, 14, .22),
+        inset 0 0 0 8px rgba(255, 255, 255, .12);
+      overflow: hidden;
+    }
+
+    .command-board::before,
+    .command-board::after {
+      content: "";
+      position: absolute;
+      inset: 14px;
+      border: 1px solid rgba(89, 52, 22, .25);
+      border-radius: 6px;
+      pointer-events: none;
+    }
+
+    .command-board::after {
+      inset: auto -18% -28% auto;
+      width: 440px;
+      height: 440px;
+      border: 2px solid rgba(36, 26, 18, .12);
+      border-radius: 50%;
+      background:
+        linear-gradient(30deg, transparent 48%, rgba(36, 26, 18, .12) 49%, rgba(36, 26, 18, .12) 51%, transparent 52%),
+        linear-gradient(120deg, transparent 48%, rgba(36, 26, 18, .1) 49%, rgba(36, 26, 18, .1) 51%, transparent 52%);
+    }
+
+    .stage {
+      position: relative;
+      z-index: 1;
+      min-height: 650px;
+      display: none;
+      animation: fadeIn .45s ease both;
+    }
+
+    .stage.active {
+      display: flex;
+      flex-direction: column;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .ink-title {
+      color: var(--navy);
+      text-shadow: 0 2px 0 rgba(255,255,255,.28);
+      letter-spacing: 0;
+    }
+
+    .hero-title {
+      line-height: 1.14;
+    }
+
+    .hero-title .title-line {
+      display: block;
+      white-space: nowrap;
+      font-size: clamp(1.9rem, 6.4vw, 3.75rem);
+    }
+
+    .mission-title {
+      max-width: 100%;
+      white-space: nowrap;
+      font-size: clamp(0.72rem, 3.8vw, 2.85rem);
+      line-height: 1.18;
+    }
+
+    .certificate-title {
+      white-space: nowrap;
+      font-size: clamp(1.35rem, 5vw, 3rem);
+    }
+
+    .keep-one-line {
+      white-space: nowrap;
+      font-size: clamp(0.95rem, 4vw, 1.25rem);
+    }
+
+    .ambush-btn.keep-one-line {
+      font-size: clamp(1.15rem, 5.3vw, 1.5rem);
+    }
+
+    .gold-rule {
+      width: 100%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(122, 83, 27, .78), transparent);
+    }
+
+    .mission-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      padding: 8px 13px;
+      border: 1px solid rgba(20, 33, 61, .25);
+      border-radius: 999px;
+      color: #f7ead0;
+      background: linear-gradient(135deg, #14213d, #26375d);
+      box-shadow: 0 7px 18px rgba(20, 33, 61, .18);
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .choice-card,
+    .action-card {
+      border: 1px solid rgba(75, 52, 24, .22);
+      border-radius: 8px;
+      background: rgba(255, 249, 224, .66);
+      box-shadow: 0 10px 22px rgba(64, 39, 16, .1);
+      transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease, background .18s ease;
+    }
+
+    .choice-card:hover,
+    .action-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(182, 138, 45, .85);
+      background: rgba(255, 252, 235, .9);
+      box-shadow: 0 18px 32px rgba(64, 39, 16, .16);
+    }
+
+    .choice-card:focus-visible,
+    .action-card:focus-visible,
+    .primary-btn:focus-visible,
+    .ambush-btn:focus-visible {
+      outline: 3px solid rgba(182, 138, 45, .45);
+      outline-offset: 3px;
+    }
+
+    .primary-btn {
+      border: 1px solid rgba(255,255,255,.18);
+      border-radius: 6px;
+      color: #fff7db;
+      background: linear-gradient(135deg, #17223b, #10192f 48%, #8b6a24);
+      box-shadow: 0 16px 30px rgba(20, 33, 61, .26);
+      transition: transform .18s ease, filter .18s ease;
+    }
+
+    .primary-btn:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.08);
+    }
+
+    .map-panel {
+      min-height: 260px;
+      border: 1px solid rgba(74, 48, 19, .22);
+      border-radius: 8px;
+      background:
+        linear-gradient(45deg, transparent 47%, rgba(31, 53, 76, .11) 48%, rgba(31, 53, 76, .11) 50%, transparent 51%),
+        radial-gradient(circle at 30% 55%, rgba(40, 88, 72, .18), transparent 16%),
+        radial-gradient(circle at 72% 38%, rgba(132, 43, 34, .13), transparent 18%),
+        rgba(245, 230, 190, .72);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .scene-art {
+      position: relative;
+      min-height: 280px;
+      border: 1px solid rgba(74, 48, 19, .28);
+      border-radius: 8px;
+      overflow: hidden;
+      background-image: url("./assets/eulji-scene-sheet.png");
+      background-size: 300% 200%;
+      background-repeat: no-repeat;
+      box-shadow: inset 0 0 34px rgba(0,0,0,.22), 0 18px 34px rgba(52, 32, 15, .16);
+    }
+
+    .scene-art::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(9, 14, 28, .02), rgba(9, 14, 28, .24));
+      pointer-events: none;
+    }
+
+    .scene-art::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border: 8px solid rgba(255, 246, 218, .12);
+      box-shadow: inset 0 0 0 1px rgba(32, 22, 12, .24);
+      pointer-events: none;
+    }
+
+    .scene-intro { background-position: 0% 0%; }
+    .scene-logistics { background-position: 50% 0%; }
+    .scene-tactics { background-position: 100% 0%; }
+    .scene-scorched { background-position: 0% 100%; }
+    .scene-letter { background-position: 50% 100%; }
+    .scene-salsu { background-position: 100% 100%; }
+
+    .scene-caption {
+      position: absolute;
+      left: 18px;
+      right: 18px;
+      bottom: 18px;
+      z-index: 1;
+      border: 1px solid rgba(255, 236, 179, .25);
+      border-radius: 6px;
+      background: linear-gradient(135deg, rgba(20, 33, 61, .88), rgba(19, 20, 26, .78));
+      color: #fff7df;
+      padding: 14px 15px;
+      box-shadow: 0 12px 26px rgba(0,0,0,.22);
+    }
+
+    .map-line {
+      position: absolute;
+      height: 4px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(20,33,61,.78), rgba(143,29,24,.55));
+      transform-origin: left center;
+    }
+
+    .unit {
+      position: absolute;
+      display: grid;
+      place-items: center;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      color: #fff5d6;
+      font-weight: 900;
+      box-shadow: 0 9px 18px rgba(0,0,0,.18);
+    }
+
+    .unit.goguryeo {
+      left: 18%;
+      top: 58%;
+      background: #14213d;
+    }
+
+    .unit.sui {
+      left: 70%;
+      top: 22%;
+      background: #8f1d18;
+    }
+
+    .resource-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .resource-card {
+      min-height: 170px;
+    }
+
+    .resource-select {
+      width: 100%;
+      min-height: 44px;
+      border: 1px solid rgba(20, 33, 61, .28);
+      border-radius: 6px;
+      background: rgba(255,255,255,.48);
+      padding: 0 12px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .crossing-zone {
+      position: absolute;
+      left: 40%;
+      width: 20%;
+      top: 0;
+      bottom: 0;
+      background: rgba(182, 138, 45, .25);
+      border-left: 1px solid rgba(142, 102, 34, .55);
+      border-right: 1px solid rgba(142, 102, 34, .55);
+    }
+
+    .timing-track {
+      position: relative;
+      height: 38px;
+      border: 1px solid rgba(20, 33, 61, .28);
+      border-radius: 999px;
+      background: linear-gradient(90deg, #24445e, #75a5b4 50%, #24445e);
+      overflow: hidden;
+      box-shadow: inset 0 3px 12px rgba(0,0,0,.24);
+    }
+
+    .timing-marker {
+      position: absolute;
+      left: 0;
+      top: 3px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #fff7df;
+      border: 4px solid #8f1d18;
+      box-shadow: 0 0 0 5px rgba(255,255,255,.28);
+      transform: translateX(-50%);
+    }
+
+    .ambush-btn {
+      border-radius: 6px;
+      border: 1px solid rgba(255,255,255,.25);
+      background: linear-gradient(135deg, #a9251e, #6f1512);
+      color: #fff7db;
+      box-shadow: 0 18px 34px rgba(111, 21, 18, .28);
+      transition: transform .18s ease, filter .18s ease;
+    }
+
+    .ambush-btn:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.08);
+    }
+
+    .certificate {
+      border: 4px double rgba(91, 59, 22, .55);
+      border-radius: 8px;
+      background:
+        radial-gradient(circle at 50% 12%, rgba(255,255,255,.48), transparent 18%),
+        linear-gradient(145deg, rgba(255, 248, 219, .9), rgba(224, 194, 128, .84));
+      box-shadow: inset 0 0 32px rgba(83, 50, 20, .15), 0 18px 36px rgba(0,0,0,.16);
+    }
+
+    .seal {
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: #fff3d4;
+      background:
+        linear-gradient(135deg, rgba(255,255,255,.16), transparent),
+        var(--seal);
+      border: 3px solid rgba(100, 13, 10, .45);
+      box-shadow: 0 10px 20px rgba(143, 29, 24, .28);
+      transform: rotate(-8deg);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      top: 22px;
+      z-index: 20;
+      width: min(560px, calc(100vw - 28px));
+      padding: 16px 18px;
+      border: 1px solid rgba(182, 138, 45, .52);
+      border-radius: 8px;
+      color: #fff7df;
+      background: linear-gradient(135deg, rgba(20, 33, 61, .98), rgba(35, 51, 86, .98));
+      box-shadow: 0 22px 50px rgba(0,0,0,.32);
+      transform: translate(-50%, -120%);
+      opacity: 0;
+      transition: transform .25s ease, opacity .25s ease;
+    }
+
+    .toast.show {
+      transform: translate(-50%, 0);
+      opacity: 1;
+    }
+
+    .toast.error {
+      border-color: rgba(143, 29, 24, .68);
+      background: linear-gradient(135deg, rgba(82, 20, 22, .98), rgba(143, 29, 24, .96));
+    }
+
+    .confetti {
+      position: fixed;
+      top: -12px;
+      width: 9px;
+      height: 16px;
+      z-index: 12;
+      animation: confettiFall 2.8s linear forwards;
+    }
+
+    @keyframes confettiFall {
+      to {
+        transform: translateY(110vh) rotate(720deg);
+        opacity: .9;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .stage {
+        min-height: auto;
+      }
+
+      .resource-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .scene-art {
+        min-height: 240px;
+      }
+
+      .mission-title {
+        margin-top: 14px;
+      }
+
+      .command-board {
+        margin: 0;
+        width: 100%;
+        min-height: 100vh;
+        border-radius: 0;
+      }
+
+      .unit {
+        width: 46px;
+        height: 46px;
+        font-size: 13px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <main class="command-board">
+    <div class="relative z-10 mb-5 flex flex-wrap items-center justify-between gap-3">
+      <div class="mission-badge">
+        <span>작전 기록</span>
+        <span id="progressText">0 / 6</span>
+      </div>
+      <button id="restartTop" class="hidden rounded-md border border-[#8b6a24]/40 bg-[#fff6dc]/60 px-4 py-2 text-sm font-extrabold text-[#14213d] hover:bg-[#fff9e8]">
+        처음부터
+      </button>
+    </div>
+
+    <section class="stage active" data-stage="0">
+      <div class="grid flex-1 items-center gap-8 md:grid-cols-[1.1fr_.9fr]">
+        <div>
+          <p class="serif mb-3 text-lg font-bold text-[#8f1d18]">612년, 평양성 작전방</p>
+          <h1 class="serif ink-title hero-title font-black">
+            <span class="title-line">고구려 수호 대작전:</span>
+            <span class="title-line">을지문덕의 전술 노트</span>
+          </h1>
+          <div class="gold-rule my-7"></div>
+          <p class="max-w-2xl text-lg font-semibold leading-9 text-[#2f261c]">
+            수나라의 큰 군대가 평양성으로 오고 있어요. 을지문덕 장군은 힘으로만 싸우지 않고, 적이 무엇 때문에 힘든지 먼저 살펴보자고 해요.
+          </p>
+          <button class="primary-btn keep-one-line mt-9 px-8 py-4 font-black" data-next="1">
+            작전 노트 펼치기
+          </button>
+        </div>
+        <div class="scene-art scene-intro min-h-[430px]">
+          <div class="scene-caption">
+            <p class="serif text-xl font-black">비밀 작전방</p>
+            <p class="mt-1 text-sm font-bold">바로 싸우지 않고, 기다리며 이기는 작전</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="stage" data-stage="1">
+      <div>
+        <span class="mission-badge">작전 1</span>
+        <h2 class="serif ink-title mission-title mt-5 font-black">정보 모으기: 적이 힘든 까닭을 찾아라!</h2>
+        <div class="gold-rule mt-6"></div>
+      </div>
+      <div class="mt-8 grid gap-5 md:grid-cols-[.9fr_1.1fr]">
+        <div class="scene-art scene-logistics min-h-[300px]">
+          <div class="scene-caption">
+            <p class="serif text-lg font-black">지친 수나라 군사들</p>
+            <p class="mt-1 text-sm font-bold">무거운 짐 때문에 걷기 힘들어한다</p>
+          </div>
+        </div>
+        <div class="rounded-lg border border-[#5c3d1b]/20 bg-[#fff7df]/55 p-6 shadow-sm">
+          <p class="serif mb-3 text-2xl font-black text-[#14213d]">정찰병 보고</p>
+          <p class="text-lg font-semibold leading-9">
+            “수나라 군사들은 무거운 무기와 많은 식량 자루를 메고 걸어서 몹시 지쳤습니다. 너무 힘들어서 식량을 몰래 버리는 사람도 많습니다.”
+          </p>
+        </div>
+      </div>
+      <div class="mt-8 grid gap-4 md:grid-cols-2">
+        <button class="choice-card p-6 text-left" data-wrong="수나라 군사는 수가 아주 많아요. 힘으로만 싸우면 위험해요. 보고를 다시 살펴보세요.">
+          <span class="serif block text-xl font-black text-[#14213d]">선택 A</span>
+          <span class="mt-3 block text-lg font-bold leading-8">우리도 무거운 무기로 싸운다.</span>
+        </button>
+        <button class="choice-card p-6 text-left" data-correct="좋은 생각이에요! 배고프고 지친 군사는 힘을 내기 어려워요." data-next="2">
+          <span class="serif block text-xl font-black text-[#14213d]">선택 B</span>
+          <span class="mt-3 block text-lg font-bold leading-8">먹을 것을 구하지 못하게 해서 더 지치게 한다.</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="stage" data-stage="2">
+      <div>
+        <span class="mission-badge">작전 2</span>
+        <h2 class="serif ink-title mission-title mt-5 font-black">따라오게 하기: 적을 깊은 곳으로 데려가라!</h2>
+        <div class="gold-rule mt-6"></div>
+      </div>
+      <div class="mt-8 grid gap-6 md:grid-cols-[.95fr_1.05fr]">
+        <div class="scene-art scene-tactics min-h-[350px]">
+          <div class="scene-caption">
+            <p class="serif text-lg font-black">일부러 물러나는 길</p>
+            <p class="mt-1 text-sm font-bold">멀리 따라올수록 적은 더 지친다</p>
+          </div>
+        </div>
+        <div class="flex flex-col justify-center gap-4">
+          <p class="text-lg font-semibold leading-8">고구려군이 어떻게 움직일지 골라 보세요. 적은 많지만, 우리는 길과 땅을 잘 알고 있어요.</p>
+          <button class="choice-card p-5 text-left" data-wrong="성 안에만 있으면 적이 계속 몰려올 거예요. 적을 더 지치게 만들 방법을 찾아보세요.">
+            <span class="serif block text-xl font-black text-[#14213d]">선택 A</span>
+            <span class="mt-2 block text-lg font-bold">성문을 닫고 안에서만 버틴다.</span>
+          </button>
+          <button class="choice-card p-5 text-left" data-correct="잘했어요! 적은 우리가 도망간다고 생각하고 더 깊이 따라오고 있어요." data-next="3">
+            <span class="serif block text-xl font-black text-[#14213d]">선택 B</span>
+            <span class="mt-2 block text-lg font-bold">지는 척 물러나며 적을 깊은 곳으로 데려간다.</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="stage" data-stage="3">
+      <div>
+        <span class="mission-badge">작전 3</span>
+        <h2 class="serif ink-title mission-title mt-5 font-black">먹을 것 치우기: 들판을 비워라!</h2>
+        <div class="gold-rule mt-6"></div>
+      </div>
+      <div class="mt-6 grid gap-5 md:grid-cols-[.9fr_1.1fr]">
+        <div>
+          <p class="text-lg font-semibold leading-8">
+            적들이 고구려 땅에서 먹을 것과 물을 얻지 못하게 해야 해요. 알맞은 명령을 골라 보세요.
+          </p>
+        </div>
+        <div class="scene-art scene-scorched min-h-[260px]">
+          <div class="scene-caption">
+            <p class="serif text-lg font-black">비워진 들판</p>
+            <p class="mt-1 text-sm font-bold">먹을 것을 남기면 적이 다시 힘을 낼 수 있다</p>
+          </div>
+        </div>
+      </div>
+      <div class="resource-grid mt-8">
+        <div class="resource-card action-card p-5">
+          <h3 class="serif text-2xl font-black text-[#14213d]">곡식창고</h3>
+          <select class="resource-select mt-5" data-resource="grain">
+            <option value="">명령 고르기</option>
+            <option value="shelter">안전한 곳으로 옮기기</option>
+            <option value="cover">흙으로 덮기</option>
+            <option value="leave">그대로 두기</option>
+          </select>
+        </div>
+        <div class="resource-card action-card p-5">
+          <h3 class="serif text-2xl font-black text-[#14213d]">가축</h3>
+          <select class="resource-select mt-5" data-resource="livestock">
+            <option value="">명령 고르기</option>
+            <option value="shelter">안전한 곳으로 옮기기</option>
+            <option value="cover">흙으로 덮기</option>
+            <option value="leave">그대로 두기</option>
+          </select>
+        </div>
+        <div class="resource-card action-card p-5">
+          <h3 class="serif text-2xl font-black text-[#14213d]">우물</h3>
+          <select class="resource-select mt-5" data-resource="well">
+            <option value="">명령 고르기</option>
+            <option value="shelter">안전한 곳으로 옮기기</option>
+            <option value="cover">흙으로 덮기</option>
+            <option value="leave">그대로 두기</option>
+          </select>
+        </div>
+      </div>
+      <button id="checkResources" class="primary-btn keep-one-line mt-8 self-start px-7 py-3 font-black">명령 확인하기</button>
+    </section>
+
+    <section class="stage" data-stage="4">
+      <div>
+        <span class="mission-badge">작전 4</span>
+        <h2 class="serif ink-title mission-title mt-5 font-black">마음 흔들기: 수나라 장군을 겁나게 하라!</h2>
+        <div class="gold-rule mt-6"></div>
+      </div>
+      <div class="mt-8 grid gap-6 md:grid-cols-[.85fr_1.15fr]">
+        <div class="scene-art scene-letter min-h-[380px]">
+          <div class="scene-caption">
+            <p class="serif text-lg font-black">고민하는 수나라 장군</p>
+            <p class="mt-1 text-sm font-bold">편지 한 장이 적의 마음을 흔든다</p>
+          </div>
+        </div>
+        <div>
+          <div class="rounded-lg border border-[#5c3d1b]/20 bg-[#fff7df]/60 p-6">
+            <p class="serif mb-4 text-2xl font-black text-[#14213d]">을지문덕의 편지</p>
+            <p class="text-xl font-semibold leading-10">
+              “당신의 작전은 정말 대단하군요. 그러니...”
+            </p>
+          </div>
+          <div class="mt-5 grid gap-4">
+            <button class="choice-card p-5 text-left" data-wrong="이렇게 말하면 적이 더 자신감을 얻을 수 있어요. 적이 돌아가고 싶게 만들어야 해요.">
+              <span class="serif block text-xl font-black text-[#14213d]">후보 1</span>
+              <span class="mt-2 block text-lg font-bold">우리가 졌으니 항복하겠습니다.</span>
+            </button>
+            <button class="choice-card p-5 text-left" data-correct="좋아요! 적은 오래 싸우기 어렵다는 것을 깨닫고 돌아가고 싶어 해요." data-next="5">
+              <span class="serif block text-xl font-black text-[#14213d]">후보 2</span>
+              <span class="mt-2 block text-lg font-bold">이제 충분히 잘했으니, 그만 돌아가시지요?</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="stage" data-stage="5">
+      <div>
+        <span class="mission-badge">작전 5</span>
+        <h2 class="serif ink-title mission-title mt-5 font-black">살수대첩: 공격할 때를 맞혀라!</h2>
+        <div class="gold-rule mt-6"></div>
+      </div>
+      <div class="mt-8 rounded-lg border border-[#5c3d1b]/20 bg-[#fff7df]/55 p-6">
+        <p class="text-lg font-semibold leading-9">
+          도망가던 수나라 군대가 살수라는 강을 건너고 있어요. 적이 강 가운데쯤 와서 움직이기 어려울 때 공격해야 해요.
+        </p>
+        <p class="mt-3 text-sm font-extrabold text-[#8f1d18]">
+          꼭 기억해요: 댐을 터뜨린 이야기가 아니에요. 강을 건너는 순간을 노린 공격이에요.
+        </p>
+      </div>
+      <div class="scene-art scene-salsu mt-7 min-h-[300px]">
+        <div class="scene-caption">
+          <p class="serif text-lg font-black">강 가운데</p>
+          <p class="mt-1 text-sm font-bold">물속에 있을 때 적은 움직이기 어렵다</p>
+        </div>
+      </div>
+      <div class="mt-10 rounded-lg border border-[#5c3d1b]/20 bg-[#fff7df]/50 p-6">
+        <div class="mb-3 flex items-center justify-between text-sm font-black text-[#14213d]">
+          <span>강가</span>
+          <span>가운데</span>
+          <span>건너편</span>
+        </div>
+        <div id="timingTrack" class="timing-track">
+          <div class="crossing-zone"></div>
+          <div id="timingMarker" class="timing-marker"></div>
+        </div>
+        <button id="ambushBtn" class="ambush-btn keep-one-line mt-9 w-full px-8 py-5 font-black">
+          지금 공격!
+        </button>
+      </div>
+    </section>
+
+    <section class="stage" data-stage="6">
+      <div class="flex flex-1 items-center justify-center py-8">
+        <div class="certificate w-full max-w-3xl p-8 text-center md:p-12">
+          <div class="mx-auto mb-6 flex justify-center">
+            <div class="seal serif text-xl font-black">임명</div>
+          </div>
+          <p class="serif text-lg font-bold text-[#8f1d18]">살수대첩 대승리</p>
+          <h2 class="serif ink-title certificate-title mt-3 font-black">고구려 지혜 장군</h2>
+          <div class="gold-rule my-7"></div>
+          <p class="text-xl font-bold leading-10">
+            당신의 좋은 생각으로 큰 군대를 물리치고 고구려를 지켰습니다.
+          </p>
+          <p class="mt-4 text-lg font-semibold leading-8">
+            적을 살피고, 깊은 곳으로 데려가고, 먹을 것을 치우고, 마음을 흔들고, 알맞은 때에 공격했습니다. 고구려 지혜 장군으로 임명합니다.
+          </p>
+          <button id="restartEnd" class="primary-btn keep-one-line mt-9 px-8 py-4 font-black">다시 시작하기</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const stages = [...document.querySelectorAll(".stage")];
+    const toast = document.querySelector("#toast");
+    const progressText = document.querySelector("#progressText");
+    const restartTop = document.querySelector("#restartTop");
+    const timingMarker = document.querySelector("#timingMarker");
+    const ambushBtn = document.querySelector("#ambushBtn");
+    let currentStage = 0;
+    let markerPosition = 0;
+    let markerDirection = 1;
+    let timingFrame = null;
+    let toastTimer = null;
+
+    function showToast(message, isError = false) {
+      clearTimeout(toastTimer);
+      toast.textContent = message;
+      toast.classList.toggle("error", isError);
+      toast.classList.add("show");
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 1800);
+    }
+
+    function setStage(stage) {
+      currentStage = stage;
+      stages.forEach((panel) => {
+        panel.classList.toggle("active", Number(panel.dataset.stage) === stage);
+      });
+      progressText.textContent = `${stage} / 6`;
+      restartTop.classList.toggle("hidden", stage === 0);
+
+      if (stage === 5) {
+        startTiming();
+      } else {
+        stopTiming();
+      }
+
+      if (stage === 6) {
+        launchConfetti();
+      }
+    }
+
+    function goNext(stage, message) {
+      showToast(message);
+      setTimeout(() => setStage(Number(stage)), 850);
+    }
+
+    document.querySelectorAll("[data-next]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const message = button.dataset.correct || "작전 노트를 펼쳐요.";
+        goNext(button.dataset.next, message);
+      });
+    });
+
+    document.querySelectorAll("[data-wrong]").forEach((button) => {
+      button.addEventListener("click", () => showToast(button.dataset.wrong, true));
+    });
+
+    document.querySelector("#checkResources").addEventListener("click", () => {
+      const answers = {
+        grain: "shelter",
+        livestock: "shelter",
+        well: "cover"
+      };
+      const selects = [...document.querySelectorAll(".resource-select")];
+      const allCorrect = selects.every((select) => answers[select.dataset.resource] === select.value);
+
+      if (allCorrect) {
+        goNext(4, "잘했어요! 이제 적들은 고구려 땅에서 먹을 것과 물을 찾기 어려워요.");
+      } else {
+        showToast("다시 생각해 보세요. 곡식창고와 가축은 옮기고, 우물은 흙으로 덮어야 해요.", true);
+      }
+    });
+
+    function startTiming() {
+      stopTiming();
+      markerPosition = 0;
+      markerDirection = 1;
+
+      const animate = () => {
+        markerPosition += markerDirection * 0.012;
+        if (markerPosition >= 1) {
+          markerPosition = 1;
+          markerDirection = -1;
+        }
+        if (markerPosition <= 0) {
+          markerPosition = 0;
+          markerDirection = 1;
+        }
+        timingMarker.style.left = `${markerPosition * 100}%`;
+        timingFrame = requestAnimationFrame(animate);
+      };
+
+      timingFrame = requestAnimationFrame(animate);
+    }
+
+    function stopTiming() {
+      if (timingFrame) {
+        cancelAnimationFrame(timingFrame);
+        timingFrame = null;
+      }
+    }
+
+    ambushBtn.addEventListener("click", () => {
+      if (markerPosition >= 0.4 && markerPosition <= 0.6) {
+        goNext(6, "좋아요! 물속에서 움직이기 어려운 적을 이겼어요. 살수대첩 대승리!");
+      } else {
+        showToast("조금 빨랐거나 늦었어요. 적이 강 가운데쯤 왔을 때 눌러 보세요.", true);
+      }
+    });
+
+    function launchConfetti() {
+      const colors = ["#14213d", "#b68a2d", "#8f1d18", "#fff3d4", "#2d6a72"];
+      for (let i = 0; i < 90; i += 1) {
+        const piece = document.createElement("span");
+        piece.className = "confetti";
+        piece.style.left = `${Math.random() * 100}vw`;
+        piece.style.background = colors[i % colors.length];
+        piece.style.animationDelay = `${Math.random() * .65}s`;
+        piece.style.transform = `rotate(${Math.random() * 180}deg)`;
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 3600);
+      }
+    }
+
+    function restart() {
+      document.querySelectorAll(".resource-select").forEach((select) => {
+        select.value = "";
+      });
+      setStage(0);
+      showToast("처음부터 다시 시작해요.");
+    }
+
+    restartTop.addEventListener("click", restart);
+    document.querySelector("#restartEnd").addEventListener("click", restart);
+  </script>
+</body>
+</html>
